@@ -1,0 +1,326 @@
+openapi: 3.0.3
+info:
+  title: Verde API
+  description: |
+    The Verde API provides programmatic access to sustainability data, emission tracking,
+    reports, and the Verde Score. Available on the Pro plan.
+  version: 1.0.0
+  contact:
+    name: Verde Support
+    email: api@verde.app
+
+servers:
+  - url: https://api.verde.app
+    description: Production
+  - url: http://localhost:3001
+    description: Development
+
+security:
+  - BearerAuth: []
+
+paths:
+  /api/auth/signup:
+    post:
+      tags: [Authentication]
+      summary: Create a new account
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password, name, organizationName, industry, sizeBand, country]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string, minLength: 8 }
+                name: { type: string }
+                organizationName: { type: string }
+                industry: { type: string, enum: [retail, food-beverage, fashion-apparel, technology, manufacturing, hospitality, professional-services, healthcare, agriculture, construction, other] }
+                sizeBand: { type: string, enum: ['1-10', '11-50', '51-200', '201-500'] }
+                country: { type: string, minLength: 2, maxLength: 2 }
+      responses:
+        '201':
+          description: Account created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: { type: string }
+                  user: { $ref: '#/components/schemas/User' }
+                  organization: { $ref: '#/components/schemas/Organization' }
+
+  /api/auth/login:
+    post:
+      tags: [Authentication]
+      summary: Sign in
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: { type: string }
+                  user: { $ref: '#/components/schemas/User' }
+
+  /api/auth/me:
+    get:
+      tags: [Authentication]
+      summary: Get current user and organization
+      responses:
+        '200':
+          description: Current user data
+
+  /api/dashboard:
+    get:
+      tags: [Dashboard]
+      summary: Get dashboard overview data
+      parameters:
+        - name: year
+          in: query
+          schema: { type: integer }
+          description: Reporting year (defaults to current)
+      responses:
+        '200':
+          description: Dashboard data including summary, scope breakdown, trends, and goals
+
+  /api/emissions:
+    get:
+      tags: [Emissions]
+      summary: List emission entries
+      parameters:
+        - name: scope
+          in: query
+          schema: { type: integer, enum: [1, 2, 3] }
+        - name: startDate
+          in: query
+          schema: { type: string, format: date }
+        - name: endDate
+          in: query
+          schema: { type: string, format: date }
+        - name: page
+          in: query
+          schema: { type: integer, default: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 50, maximum: 100 }
+      responses:
+        '200':
+          description: Paginated emission entries
+    post:
+      tags: [Emissions]
+      summary: Create an emission entry
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EmissionEntryInput' }
+      responses:
+        '201':
+          description: Entry created
+
+  /api/emissions/import:
+    post:
+      tags: [Emissions]
+      summary: Bulk import from CSV
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '201':
+          description: Import results
+
+  /api/emissions/aggregate:
+    get:
+      tags: [Emissions]
+      summary: Aggregate emissions by scope and category
+      parameters:
+        - name: startDate
+          in: query
+          required: true
+          schema: { type: string, format: date }
+        - name: endDate
+          in: query
+          required: true
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: Aggregated emission data
+
+  /api/reports:
+    get:
+      tags: [Reports]
+      summary: List reports
+      responses:
+        '200':
+          description: Paginated reports
+    post:
+      tags: [Reports]
+      summary: Create a report
+      responses:
+        '201':
+          description: Report created
+
+  /api/goals:
+    get:
+      tags: [Goals]
+      summary: List reduction goals
+      responses:
+        '200':
+          description: Goals list
+    post:
+      tags: [Goals]
+      summary: Create a reduction goal
+      responses:
+        '201':
+          description: Goal created
+
+  /api/goals/{id}/progress:
+    get:
+      tags: [Goals]
+      summary: Calculate goal progress
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Goal progress data
+
+  /api/benchmarks:
+    get:
+      tags: [Benchmarks]
+      summary: Get industry benchmark comparison
+      responses:
+        '200':
+          description: Benchmark data with your ranking
+
+  /api/score:
+    get:
+      tags: [Verde Score]
+      summary: Get your Verde Score
+      responses:
+        '200':
+          description: Verde Score with full breakdown
+
+  /api/score/badge:
+    get:
+      tags: [Verde Score]
+      summary: Get embeddable badge code
+      responses:
+        '200':
+          description: HTML and Markdown badge embed code
+
+  /api/score/public/{slug}:
+    get:
+      tags: [Verde Score]
+      summary: Get public brand profile
+      security: []
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Public sustainability profile data
+
+  /api/categories:
+    get:
+      tags: [Categories]
+      summary: List emission categories
+      parameters:
+        - name: scope
+          in: query
+          schema: { type: integer }
+      responses:
+        '200':
+          description: Emission categories grouped by scope
+
+  /api/onboarding/wizard:
+    get:
+      tags: [Onboarding]
+      summary: Get wizard steps
+      responses:
+        '200':
+          description: Guided onboarding wizard questions
+    post:
+      tags: [Onboarding]
+      summary: Submit wizard answers
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                answers:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      stepId: { type: string }
+                      value: { type: string }
+                      unit: { type: string }
+      responses:
+        '201':
+          description: Emission entries created from wizard
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    User:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string }
+        name: { type: string }
+        role: { type: string, enum: [owner, admin, member, viewer] }
+
+    Organization:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        plan: { type: string, enum: [free, starter, growth, pro] }
+
+    EmissionEntryInput:
+      type: object
+      required: [categoryId, periodStart, periodEnd, activityValue, activityUnit, emissionFactor]
+      properties:
+        categoryId: { type: string, format: uuid }
+        periodStart: { type: string, format: date }
+        periodEnd: { type: string, format: date }
+        activityValue: { type: number }
+        activityUnit: { type: string }
+        emissionFactor: { type: number }
+        emissionFactorSource: { type: string }
+        dataQuality: { type: string, enum: [measured, calculated, estimated] }
+        notes: { type: string }
