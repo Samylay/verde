@@ -124,7 +124,7 @@ function mapTransactionCategory(rawCategory) {
   return mapping[rawCategory] || 'general';
 }
 
-module.exports = {
+export {
   calculateEmissions,
   calculateSpendBased,
   estimateFromFinancials,

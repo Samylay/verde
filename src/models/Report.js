@@ -1,4 +1,4 @@
-const { db } = require('../config/database');
+import { db } from '@/lib/db';
 
 const TABLE = 'reports';
 
@@ -46,4 +46,4 @@ const Report = {
   },
 };
 
-module.exports = Report;
+export default Report;

@@ -1,4 +1,4 @@
-const { db } = require('../config/database');
+import { db } from '@/lib/db';
 
 const TABLE = 'emission_entries';
 
@@ -118,4 +118,4 @@ const EmissionEntry = {
   },
 };
 
-module.exports = EmissionEntry;
+export default EmissionEntry;

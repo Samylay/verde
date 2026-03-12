@@ -1,12 +1,13 @@
-const { db } = require('../config/database');
-const bcrypt = require('bcryptjs');
-const config = require('../config');
+import { db } from '@/lib/db';
+import bcrypt from 'bcryptjs';
+
+const BCRYPT_ROUNDS = parseInt(process.env.BCRYPT_ROUNDS || '12', 10);
 
 const TABLE = 'users';
 
 const User = {
   async create({ email, password, name, organizationId, role = 'member' }) {
-    const passwordHash = await bcrypt.hash(password, config.bcryptRounds);
+    const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
     const [user] = await db(TABLE)
       .insert({
         email: email.toLowerCase().trim(),
@@ -46,4 +47,4 @@ const User = {
   },
 };
 
-module.exports = User;
+export default User;

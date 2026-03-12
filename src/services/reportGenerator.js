@@ -5,9 +5,9 @@
  * GRI Standards, CSRD, and CDP frameworks.
  */
 
-const EmissionEntry = require('../models/EmissionEntry');
-const Goal = require('../models/Goal');
-const Organization = require('../models/Organization');
+import EmissionEntry from '@/src/models/EmissionEntry';
+import Goal from '@/src/models/Goal';
+import Organization from '@/src/models/Organization';
 
 /**
  * Generate a complete report data package
@@ -134,4 +134,4 @@ function generateGRISections(reportData) {
   ];
 }
 
-module.exports = { generateReportData, generateGRISections };
+export { generateReportData, generateGRISections };

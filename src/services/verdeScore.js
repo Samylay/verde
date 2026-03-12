@@ -13,9 +13,9 @@
  *   - Data quality (10%): Measured vs estimated data
  */
 
-const EmissionEntry = require('../models/EmissionEntry');
-const Goal = require('../models/Goal');
-const Organization = require('../models/Organization');
+import EmissionEntry from '@/src/models/EmissionEntry';
+import Goal from '@/src/models/Goal';
+import Organization from '@/src/models/Organization';
 
 const INDUSTRY_BENCHMARKS = {
   'retail': { median: 3.2, best: 1.2 },
@@ -166,4 +166,4 @@ function getScoreVisuals(score) {
   return { rating: 'Getting Started', color: '#6b7280' };
 }
 
-module.exports = { calculateVerdeScore, generateBadgeEmbed, getScoreVisuals };
+export { calculateVerdeScore, generateBadgeEmbed, getScoreVisuals };

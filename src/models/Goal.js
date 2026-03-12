@@ -1,4 +1,4 @@
-const { db } = require('../config/database');
+import { db } from '@/lib/db';
 
 const TABLE = 'goals';
 
@@ -34,7 +34,7 @@ const Goal = {
     if (!goal) return null;
 
     const currentYear = new Date().getFullYear();
-    const EmissionEntry = require('./EmissionEntry');
+    const EmissionEntry = (await import('./EmissionEntry.js')).default;
 
     const currentEmissions = await EmissionEntry.aggregateByScope(
       organizationId,
@@ -60,4 +60,4 @@ const Goal = {
   },
 };
 
-module.exports = Goal;
+export default Goal;
